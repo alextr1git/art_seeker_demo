@@ -46,9 +46,3 @@ router is stored in DI container and is injected in BLoC via constructor.
 
 ## 10. Supported platforms
 <p> Mobile - iOS and Android
-
-## 11. Demo video
-
-
-https://github.com/user-attachments/assets/e5fb48b6-2f4b-4238-bb91-cf064add0761
-
