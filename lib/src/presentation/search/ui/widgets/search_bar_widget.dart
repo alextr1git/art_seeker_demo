@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 import '../../../common/constants/app_constants.dart';
 import '../../../common/constants/dimens.dart';
-import '../../bloc/search_bloc.dart';
 import '../../helpers/search_bar_helper.dart';
+import '../../store/search_store.dart';
 
 class SearchBarWidget extends StatefulWidget {
   const SearchBarWidget({super.key});
@@ -14,15 +14,11 @@ class SearchBarWidget extends StatefulWidget {
 }
 
 class _SearchBarWidgetState extends State<SearchBarWidget> {
-  late final SearchBloc _bloc = context.read<SearchBloc>();
+  late final SearchStore _store = context.read<SearchStore>();
 
   List<String> showedSuggestions = <String>[];
 
-  void _handleQueryChanged(String query) {
-    _bloc.add(
-      SearchQueryEvent(query: query),
-    );
-  }
+  void _handleQueryChanged(String query) => _store.setQuery(query);
 
   @override
   Widget build(BuildContext context) {
@@ -36,14 +32,11 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
         return Focus(
           onFocusChange: (bool isFocused) {
             if (isFocused) {
-              _bloc.add(
-                UpdateSearchSuggestionsEvent(
-                  suggestion: controller.text,
-                ),
-              );
+              _store.addSuggestion(controller.text);
             } else {
-              final List<String> updatedSuggestions = SearchBarHelper.updateSuggestions(
-                allSuggestions: _bloc.state.suggestions.toList().reversed.toList(),
+              final List<String> updatedSuggestions =
+                  SearchBarHelper.updateSuggestions(
+                allSuggestions: _store.suggestions.toList().reversed.toList(),
                 query: controller.text,
               );
 
@@ -65,8 +58,9 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
         );
       },
       suggestionsBuilder: (_, SearchController controller) {
-        final List<String> updatedSuggestions = SearchBarHelper.updateSuggestions(
-          allSuggestions: _bloc.state.suggestions.toList().reversed.toList(),
+        final List<String> updatedSuggestions =
+            SearchBarHelper.updateSuggestions(
+          allSuggestions: _store.suggestions.toList().reversed.toList(),
           query: controller.text,
         );
 

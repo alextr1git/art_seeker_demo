@@ -1,10 +1,10 @@
 import 'package:auto_route/annotations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 import '../../../data/repositories/art_repository.dart';
 import '../../../navigation/router.dart';
-import '../bloc/details_bloc.dart';
+import '../store/details_store.dart';
 import 'details_content.dart';
 
 @RoutePage()
@@ -22,12 +22,10 @@ class DetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<DetailsBloc>(
-      create: (_) => DetailsBloc(
+    return Provider<DetailsStore>(
+      create: (_) => DetailsStore(
         artRepository: artRepository,
-      )..add(
-          FetchDetailsEvent(artId: artId),
-        ),
+      )..fetch(artId),
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(

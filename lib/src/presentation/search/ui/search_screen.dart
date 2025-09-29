@@ -1,11 +1,11 @@
 import 'package:auto_route/annotations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../di/app_di.dart';
 import '../../../data/repositories/art_repository.dart';
 import '../../../navigation/router.dart';
-import '../bloc/search_bloc.dart';
+import '../store/search_store.dart';
 import 'search_content.dart';
 
 @RoutePage()
@@ -14,8 +14,8 @@ class SearchScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<SearchBloc>(
-      create: (_) => SearchBloc(
+    return Provider<SearchStore>(
+      create: (_) => SearchStore(
         router: appLocator.get<AppRouter>(),
         artRepository: appLocator.get<ArtRepository>(),
       ),

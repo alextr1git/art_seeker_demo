@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../../data/models/preview/art_preview.dart';
 import '../../../../common/constants/app_constants.dart';
 import '../../../../common/constants/dimens.dart';
 import '../../../../common/ui/error_screen.dart';
 import '../../../../common/ui/loading_screen.dart';
-import '../../../bloc/search_bloc.dart';
+import '../../../store/search_store.dart';
 import '../search_pagination_states_widgets/search_pagination_success_widget.dart';
 
 class SearchSuccessWidget extends StatefulWidget {
   final List<ArtPreview> artPreviews;
-  final SearchPaginationState paginationState;
+  final SearchPaginationStatus paginationStatus;
+  final bool hasReachedEnd;
+  final bool isEmpty;
 
   const SearchSuccessWidget({
     required this.artPreviews,
-    required this.paginationState,
+    required this.paginationStatus,
+    required this.hasReachedEnd,
+    required this.isEmpty,
     super.key,
   });
 
@@ -24,7 +28,7 @@ class SearchSuccessWidget extends StatefulWidget {
 }
 
 class _SearchSuccessWidgetState extends State<SearchSuccessWidget> {
-  late final SearchBloc _bloc = context.read<SearchBloc>();
+  late final SearchStore _store = context.read<SearchStore>();
   final ScrollController _scrollController = ScrollController();
 
   void _handleScroll() {
@@ -33,12 +37,7 @@ class _SearchSuccessWidgetState extends State<SearchSuccessWidget> {
 
     if (offset < (maxOffset * AppConstants.SCROLL_THRESHOLD)) return;
 
-    _bloc.add(
-      SearchScrollEvent(
-        offset: offset,
-        maxOffset: maxOffset,
-      ),
-    );
+    _store.maybeTriggerPagination(offset, maxOffset);
   }
 
   @override
@@ -94,9 +93,7 @@ class _SearchSuccessWidgetState extends State<SearchSuccessWidget> {
                   maxLines: AppConstants.TEXT_MAX_LINES,
                   overflow: TextOverflow.ellipsis,
                 ),
-                onTap: () => _bloc.add(
-                  SearchResultSelectedEvent(artPreview: artPreview),
-                ),
+                onTap: () => _store.onResultSelected(artPreview),
               );
             },
             itemCount: widget.artPreviews.length,
@@ -105,21 +102,23 @@ class _SearchSuccessWidgetState extends State<SearchSuccessWidget> {
         SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
-            child: switch (widget.paginationState) {
-              SearchPaginationLoading() => const LoadingScreen(),
-              SearchPaginationFailure() => const ErrorScreen(
-                  errorText: 'Failed to load',
-                  errorIconData: Icons.warning_amber_rounded,
-                ),
-              SearchPaginationSuccess(
-                :final bool hasReachedEnd,
-                :final bool isEmpty,
-              ) =>
-                SearchPaginationSuccessWidget(
-                  hasReachedEnd: hasReachedEnd,
-                  isEmpty: isEmpty,
-                )
-            },
+            child: () {
+              switch (widget.paginationStatus) {
+                case SearchPaginationStatus.loading:
+                  return const LoadingScreen();
+                case SearchPaginationStatus.failure:
+                  return const ErrorScreen(
+                    errorText: 'Failed to load',
+                    errorIconData: Icons.warning_amber_rounded,
+                  );
+                case SearchPaginationStatus.success:
+                case SearchPaginationStatus.idle:
+                  return SearchPaginationSuccessWidget(
+                    hasReachedEnd: widget.hasReachedEnd,
+                    isEmpty: widget.isEmpty,
+                  );
+              }
+            }(),
           ),
         ),
       ],
